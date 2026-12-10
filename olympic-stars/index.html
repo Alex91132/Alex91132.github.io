@@ -67,6 +67,10 @@
   .step .fig div{font-family:var(--mono);font-size:11px;color:var(--muted)}
   .step .fig b{display:block;font-family:var(--sans);font-size:22px;color:var(--ink);font-weight:700;margin-top:3px}
 
+  .step.scene{min-height:210vh;align-items:flex-start;padding-top:12vh}
+  .step.scene .card{position:sticky;top:10vh}
+  .step.scene .hint{margin-top:18px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+                    color:var(--muted);text-transform:uppercase}
   .chart-wrap{position:sticky;top:0;height:100svh;padding:3vh 0 2vh;display:flex;flex-direction:column}
   .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:0 6px 10px}
   .chart-head .cap{white-space:nowrap;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
@@ -437,6 +441,16 @@
         <div class="fig"><div><b>11 179</b>спортсменов</div><div><b>45 %</b>женщин</div><div><b>207</b>стран</div></div>
       </div>
     </section>
+    <section class="step scene" data-state="clouds" data-label="облако по видам спорта">
+      <div class="card">
+        <div class="num">31 · формация</div>
+        <h2>Соберём облако по видам спорта</h2>
+        <p>Прокрутите дальше: точки перелетают из хронологии в шесть облаков —
+           лёгкая атлетика, плавание, гимнастика, игровые, единоборства, остальные.
+           Видно, кто на самом деле наполнял Олимпиаду.</p>
+        <div class="hint">прокрутите, чтобы собрать →</div>
+      </div>
+    </section>
   </aside>
 
 </main>
@@ -562,7 +576,7 @@
     if (/^\d{4}$/.test(state)) sel.add(state);
 
     const hoverIdx = hoverYear >= 0 ? hoverYear : -1;
-    const dim = (state !== 'all' || hoverIdx >= 0) ? 0.05 : 0.62;
+    const dim = ((state !== 'all' && state !== 'clouds') || hoverIdx >= 0) ? 0.05 : 0.62;
 
     for (let i = 0; i < M; i++){
       if (layer === 'medals' && !PTS[i][4]) continue;
@@ -791,6 +805,23 @@
     const mid = window.innerHeight * 0.5;
     return (r.top < mid && r.bottom > mid) ? el.dataset.state : null;
   }
+  const scene = document.querySelector('.scene');
+  let sceneProgress = -1;
+  function updateScene(){
+    if (!scene) return;
+    const vh = window.innerHeight;
+    const top = scene.offsetTop;
+    const h = scene.offsetHeight;
+    if (window.scrollY + vh < top || window.scrollY > top + h) return;
+    const p = Math.min(1, Math.max(0, (window.scrollY - top) / Math.max(1, h - vh)));
+    if (Math.abs(p - sceneProgress) > 0.003){
+      sceneProgress = p;
+      formation = p * p * (3 - 2 * p);
+      note.textContent = `облако по видам спорта · ${Math.round(p * 100)} %`;
+      render();
+    }
+  }
+
   let raf = 0;
   function onScroll(){
     if (raf) return;
@@ -802,7 +833,8 @@
       for (const s of steps){ const st = stepState(s); if (st){ found = st; break; } }
       if (found && found !== state){
         state = found;
-        if (formation > 0){ formationTarget = 0; formation = 1; startFormation(0); }
+        if (found !== 'clouds') sceneProgress = -1;
+        if (found !== 'clouds' && formation > 0){ formationTarget = 0; startFormation(0); }
         snapshot(); fadePrev();
         const stepEl = steps.find(s => s.dataset.state === found);
         steps.forEach(s => s.classList.toggle('active', s === stepEl));
@@ -813,6 +845,7 @@
           state === 'all' ? '1896—2016' : ((stepEl && stepEl.dataset.label) || labels[state] || '').split(' · ')[0];
         render();
       }
+      updateScene();
     });
   }
   window.addEventListener('scroll', onScroll, {passive: true});
