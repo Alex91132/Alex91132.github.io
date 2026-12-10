@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>120 лет Олимпиад — каждая звезда</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B111D;
+    --bg-2:#111A2B;
+    --ink:#EEF2F9;
+    --muted:#93A3BA;
+    --line:rgba(255,255,255,.10);
+    --orange:#EE7444;
+    --mustard:#E9B651;
+    --teal:#63B8A9;
+    --blue:#8CC7E3;
+    --pink:#E58FC0;
+    --lilac:#B98FD8;
+    --sans:"Manrope","Helvetica Neue",Arial,sans-serif;
+    --mono:"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  body{-webkit-font-smoothing:antialiased}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(1200px 800px at 78% -10%, rgba(233,182,81,.10), transparent 60%),
+      radial-gradient(900px 700px at 10% 110%, rgba(99,184,169,.08), transparent 55%),
+      radial-gradient(900px 600px at 50% 50%, rgba(238,116,68,.05), transparent 70%);
+  }
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:overlay}
+  .progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:50;background:rgba(255,255,255,.06)}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--mustard));transition:width .1s linear}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+        padding:8vh 7vw;overflow:hidden}
+  .hero .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.34em;color:var(--muted);text-transform:uppercase}
+  .hero h1{margin:18px 0 0;font-size:clamp(48px,8.4vw,118px);line-height:.94;font-weight:800;letter-spacing:-.03em}
+  .hero h1 .l1{display:block;color:var(--ink)}
+  .hero h1 .l2{display:block;color:var(--orange)}
+  .hero .sub{margin:26px 0 0;max-width:620px;font-size:clamp(16px,1.5vw,21px);line-height:1.55;color:#C9D4E4}
+  .hero .meta{margin-top:42px;display:flex;gap:26px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .hero .meta b{display:block;font-family:var(--sans);font-size:26px;color:var(--ink);font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+  .hero .go{position:absolute;left:7vw;bottom:5vh;font-family:var(--mono);font-size:12px;color:var(--muted);
+            display:flex;align-items:center;gap:10px}
+  .hero .go span{display:inline-block;animation:down 1.8s ease-in-out infinite}
+  @keyframes down{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(6px);opacity:1}}
+  .hero .deco{position:absolute;right:-6vw;top:12vh;width:44vw;height:44vw;opacity:.85;pointer-events:none}
+
+  /* ---------- story / chart ---------- */
+  .story{position:relative;z-index:2;display:grid;grid-template-columns:minmax(300px,410px) 1fr;
+         gap:3.4vw;padding:0 5vw 0 7vw;align-items:start}
+  .steps{order:1;padding:14vh 0 30vh}
+  .chart-wrap{order:2}
+  .step{min-height:78vh;display:flex;align-items:center}
+  .step .card{max-width:400px}
+  .step .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--orange);text-transform:uppercase}
+  .step h2{margin:12px 0 0;font-size:clamp(24px,2.2vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.02em}
+  .step p{margin:16px 0 0;font-size:16px;line-height:1.65;color:#BFCCDC}
+  .step .fig{margin-top:18px;display:flex;gap:22px;flex-wrap:wrap}
+  .step .fig div{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .step .fig b{display:block;font-family:var(--sans);font-size:22px;color:var(--ink);font-weight:700;margin-top:3px}
+
+  .chart-wrap{position:sticky;top:0;height:100svh;padding:3vh 0 2vh;display:flex;flex-direction:column}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:0 6px 10px}
+  .chart-head .cap{white-space:nowrap;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:flex-end}
+  .legend button{border:0;background:none;padding:0;cursor:pointer;color:var(--muted);font-family:var(--mono);
+                 font-size:9.5px;letter-spacing:.01em;display:flex;align-items:center;gap:6px;transition:color .15s}
+  .legend button:hover,.legend button.on{color:var(--ink)}
+  .legend i{width:7px;height:7px;border-radius:50%;display:inline-block;box-shadow:0 0 8px currentColor}
+  .canvas-box{position:relative;flex:1;min-height:0}
+  #sky{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+  .tip{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-100%);
+       background:rgba(17,26,43,.94);border:1px solid var(--line);border-radius:10px;
+       padding:10px 12px;min-width:170px;box-shadow:0 14px 40px rgba(0,0,0,.45);transition:opacity .12s;z-index:5}
+  .tip .y{font-family:var(--mono);font-size:11px;color:var(--orange);letter-spacing:.08em}
+  .tip .city{font-weight:700;font-size:14px;margin-top:2px}
+  .tip .row{display:flex;justify-content:space-between;gap:18px;font-family:var(--mono);font-size:10.5px;
+            color:var(--muted);margin-top:5px}
+  .tip .row b{color:var(--ink);font-weight:500}
+  .chart-foot{padding:6px 6px 0;display:flex;justify-content:space-between;font-family:var(--mono);
+              font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+
+  /* ---------- finale ---------- */
+  .finale{position:relative;z-index:2;min-height:92vh;display:flex;flex-direction:column;justify-content:center;
+          padding:10vh 7vw;gap:22px}
+  .finale h2{margin:0;font-size:clamp(30px,4vw,58px);line-height:1.05;font-weight:800;letter-spacing:-.03em;max-width:900px}
+  .finale p{margin:0;max-width:640px;font-size:17px;line-height:1.65;color:#BFCCDC}
+  .finale .src{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.7;max-width:760px;margin-top:10px}
+  .finale .src a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(140,199,227,.3)}
+  footer{position:relative;z-index:2;padding:30px 7vw 50px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+  @media (max-width:900px){
+    .story{display:block;padding:0 20px}
+    .chart-wrap{order:1}
+    .steps{order:2}
+    .chart-wrap{position:sticky;top:0;height:44svh;padding:8px 0 2px;z-index:6;
+                background:var(--bg);border-bottom:1px solid rgba(255,255,255,.06);
+                box-shadow:0 18px 40px rgba(11,17,29,.9)}
+    .chart-head{padding:0 2px 4px}
+    .legend{display:none}
+    .chart-head .cap{font-size:10px;letter-spacing:.06em}
+    .steps{padding:0 0 24vh}
+    .step{min-height:56svh;padding:0 0 6svh;align-items:flex-end}
+    .step .card{max-width:none}
+    .step h2{font-size:26px}
+    .step p{font-size:15px}
+    .chart-foot{display:none}
+    .hero{padding:10vh 20px}
+    .hero .meta{gap:18px}
+    .finale{padding:10vh 20px}
+    .hero .go{left:20px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hero .go span{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="progress"><i id="bar"></i></div>
+
+<header class="hero">
+  <svg class="deco" viewBox="0 0 400 400" aria-hidden="true">
+    <defs>
+      <radialGradient id="g1" cx="50%" cy="50%"><stop offset="0%" stop-color="#E9B651" stop-opacity=".35"/><stop offset="100%" stop-color="#E9B651" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="200" cy="200" r="200" fill="url(#g1)"/>
+    <g fill="none" stroke="rgba(238,116,68,.30)">
+      <circle cx="200" cy="200" r="120"/><circle cx="200" cy="200" r="160"/>
+      <circle cx="200" cy="200" r="90" stroke="rgba(140,199,227,.25)"/>
+    </g>
+    <g fill="#F7F9FF">
+      <circle cx="90" cy="140" r="1.6"/><circle cx="300" cy="110" r="1.2"/><circle cx="330" cy="250" r="1.8"/>
+      <circle cx="140" cy="300" r="1.3"/><circle cx="240" cy="330" r="1.5"/><circle cx="70" cy="240" r="1"/>
+    </g>
+  </svg>
+  <div class="kicker">1896 — 2016 · летние Игры</div>
+  <h1><span class="l1">120 ЛЕТ</span><span class="l2">ОЛИМПИАД</span></h1>
+  <p class="sub">Каждая звезда — спортсмен, который впервые приехал на Игры.
+     Цвет — вид спорта. Густота — то, как росла Олимпиада: от 176 человек в Афинах
+     до 11 179 в Рио.</p>
+  <div class="meta">
+    <div><b>116 175</b>дебютантов</div>
+    <div><b>28</b>Игр</div>
+    <div><b>207</b>стран</div>
+    <div><b>34</b>вида спорта</div>
+  </div>
+  <div class="go">Погнали <span>↓</span></div>
+</header>
+
+<main class="story">
+  <div class="chart-wrap" id="chartWrap">
+    <div class="chart-head">
+      <div class="cap" id="note">все · 1896—2016</div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="canvas-box" id="box">
+      <canvas id="sky"></canvas>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="chart-foot"><span>каждая точка — спортсмен · первый год на Играх</span><span id="footYear">1896—2016</span></div>
+  </div>
+
+  <aside class="steps" id="steps">
+    <section class="step" data-state="all">
+      <div class="card">
+        <div class="num">01 · что видно</div>
+        <h2>Одна точка — один человек</h2>
+        <p>Перед вами все, кто когда-либо впервые вышел на олимпийскую арену
+           с 1896 по 2016 год. Колонка — год Игр, высота — сколько новичков
+           приехало. Цвет — вид спорта.</p>
+        <div class="fig"><div><b>116 175</b>точек</div><div><b>28</b>колонок</div><div><b>10</b>групп спорта</div></div>
+      </div>
+    </section>
+
+    <section class="step" data-state="1896">
+      <div class="card">
+        <div class="num">02 · 1896</div>
+        <h2>Афины: 176 человек на весь мир</h2>
+        <p>Первые Игры современности собрали 176 спортсменов из 12 стран.
+           Женщин не было вовсе — они появятся только через четыре года.
+           Меньше, чем сегодня приезжает из одной страны.</p>
+        <div class="fig"><div><b>176</b>спортсменов</div><div><b>12</b>стран</div><div><b>9</b>видов</div></div>
+      </div>
+    </section>
+
+    <section class="step" data-state="1900">
+      <div class="card">
+        <div class="num">03 · 1900</div>
+        <h2>Париж: впервые — женщины</h2>
+        <p>На вторых Играх стартовали 23 женщины из 1 224 участников — меньше
+           двух процентов. Потребуется ещё почти сто лет, чтобы доля женщин
+           дошла до 45 %.</p>
+        <div class="fig"><div><b>23</b>женщины</div><div><b>1,9 %</b>участников</div><div><b>31</b>страна</div></div>
+      </div>
+    </section>
+
+    <section class="step" data-state="wars">
+      <div class="card">
+        <div class="num">04 · пропуски</div>
+        <h2>Игр не было</h2>
+        <p>Трижды Олимпиада не состоялась из-за мировых войн: 1916, 1940
+           и 1944. На графике это не «нули», а вырезанные колонки — паузы
+           длиной в четыре и восемь лет.</p>
+        <div class="fig"><div><b>1916</b>не было</div><div><b>1940</b>не было</div><div><b>1944</b>не было</div></div>
+      </div>
+    </section>
+
+    <section class="step" data-state="1936">
+      <div class="card">
+        <div class="num">05 · 1936</div>
+        <h2>Берлин: Олимпиада как политика</h2>
+        <p>Игры в нацистской Германии: 49 стран, 4 484 спортсмена, 8 % женщин.
+           Соревнования впервые показывали по телевидению, а медали
+           использовались как витрина режима.</p>
+        <div class="fig"><div><b>4 484</b>спортсмена</div><div><b>8 %</b>женщин</div><div><b>49</b>стран</div></div>
+      </div>
+    </section>
+
+    <section class="step" data-state="1968">
+      <div class="card">
+        <div class="num">06 · 1968</div>
+        <h2>Мехико: рекорды и протест</h2>
+        <p>На высоте 2 240 м падали мировые рекорды, а на подиуме
+           чернокожие атлеты подняли кулаки в перчатках — политика
+           вернулась на Олимпиаду уже с другой стороны.</p>
+        <div class="fig"><div><b>5 558</b>спортсменов</div><div><b>783</b>женщины (14 %)</div><div><b>112</b>стран</div></div>
+      </div>
+    </section>
+
+    <section class="step" data-state="boycott">
+      <div class="card">
+        <div class="num">07 · 1980–1984</div>
+        <h2>Бойкоты: состав команд решают политики</h2>
+        <p>В Москве-80 стартовали 80 стран вместо привычных полутора сотен,
+           в Лос-Анджелесе-84 — 140. Колонки проседают: часть сильных
+           спортсменов просто не приехала.</p>
+        <div class="fig"><div><b>80</b>стран в 1980</div><div><b>140</b>стран в 1984</div><div><b>5 259</b>и 6 798</div></div>
+      </div>
+    </section>
+
+    <section class="step" data-state="1992">
+      <div class="card">
+        <div class="num">08 · 1992</div>
+        <h2>Барселона: профессионалы и новые страны</h2>
+        <p>После распада СССР и соцлагеря число стран выросло до 169,
+           женщин — 29 %. Впервые сыграла «Dream Team»: профессионалы
+           из НБА стали нормой.</p>
+        <div class="fig"><div><b>9 386</b>спортсменов</div><div><b>29 %</b>женщин</div><div><b>169</b>стран</div></div>
+      </div>
+    </section>
+
+    <section class="step" data-state="2016">
+      <div class="card">
+        <div class="num">09 · 2016</div>
+        <h2>Рио: 11 179 и почти половина женщин</h2>
+        <p>Последние Игры в этом срезе: 207 стран, 34 вида спорта,
+           45 % участников — женщины. Пройдёт ещё восемь лет, и в Париже
+           паритет будет достигнут официально.</p>
+        <div class="fig"><div><b>11 179</b>спортсменов</div><div><b>45 %</b>женщин</div><div><b>207</b>стран</div></div>
+      </div>
+    </section>
+  </aside>
+
+</main>
+
+<section class="finale">
+  <h2>Олимпиада — это не медали.<br>Это 116 тысяч первых шагов.</h2>
+  <p>За 120 лет на старт выходили люди из 207 стран, в 34 видах спорта.
+     Кто-то выигрывал золото, кто-то финишировал последним — но каждая точка
+     на этой карте однажды впервые услышала гимн Игр и вышла на арену.</p>
+  <div class="src">
+    Данные: <a href="https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results">120 years of Olympic history: athletes and results</a>
+    (rgriff23 / sports-reference, 1896–2016; Внеочередные Игры 1906 исключены).
+    Счёт — дебютанты летних Игр; «спортсмен» — уникальный ID в датасете.
+  </div>
+</section>
+
+<footer>Прототип · сделано для проверки идеи · 2026</footer>
+
+<svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)" opacity="0.035"/></svg>
+
+<script>
+(async function(){
+  const data = await (await fetch('data.json')).json();
+  const YEARS = data.years, STATS = data.stats, FAM = data.families, PTS = data.points;
+  const M = PTS.length;
+
+  const cv = document.getElementById('sky');
+  const box = document.getElementById('box');
+  const tip = document.getElementById('tip');
+  const note = document.getElementById('note');
+  const bar = document.getElementById('bar');
+
+  let W = 0, H = 0, dpr = 1, layout = null;
+  let state = 'all', hoverYear = -1, famFilter = -1;
+  const maxDebut = Math.max(...YEARS.map(y => STATS[y].debut));
+  const colors = FAM.map(f => f.color);
+
+  function hsh(i){
+    // murmur-финализатор: иначе линейный «хеш» даёт точки на прямой линии
+    let x = (i ^ 0x9E3779B9) >>> 0;
+    x = Math.imul(x ^ (x >>> 16), 0x85EBCA6B) >>> 0;
+    x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35) >>> 0;
+    x = (x ^ (x >>> 16)) >>> 0;
+    return x / 4294967295;
+  }
+
+  /* ---------- сетка ---------- */
+  function measure(){
+    const r = box.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(r.width));
+    H = Math.max(1, Math.round(r.height));
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    const padL = 6, padR = 6, padT = 26, padB = 26;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const colW = plotW / YEARS.length;
+    const xs = YEARS.map((_, i) => padL + (i + 0.5) * colW);
+    const colH = YEARS.map(y => plotH * Math.pow(STATS[y].debut / maxDebut, 0.55));
+    layout = { padL, padR, padT, padB, plotW, plotH, colW, xs, colH };
+    // позиции точек в CSS-пикселях
+    const pos = new Float32Array(M * 2);
+    for (let i = 0; i < M; i++){
+      const [yi, yv] = PTS[i];
+      pos[i*2]   = xs[yi];
+      pos[i*2+1] = padT + plotH - (yv / 999) * colH[yi];
+    }
+    layout.pos = pos;
+  }
+
+  /* ---------- отрисовка ---------- */
+  function render(){
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (!layout) measure();
+    const {padT, plotH, pos, xs, colH, colW} = layout;
+
+    // звёздное небо
+    for (let s = 0; s < 800; s++){
+      const x = hsh(s * 3 + 1) * W, y = hsh(s * 3 + 2) * H;
+      const rr = 0.3 + hsh(s * 3 + 3) * 1.0;
+      ctx.globalAlpha = 0.05 + hsh(s * 7 + 5) * 0.22;
+      ctx.fillStyle = hsh(s * 11 + 7) > 0.82 ? '#9CC7E8' : '#EEF2F9';
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // мягкое свечение под колонками
+    for (let i = 0; i < YEARS.length; i++){
+      const gx = xs[i], top = padT + plotH - colH[i];
+      const g = ctx.createLinearGradient(0, padT + plotH, 0, top);
+      g.addColorStop(0, 'rgba(140,199,227,.12)');
+      g.addColorStop(1, 'rgba(140,199,227,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(gx - colW * 0.55, top, colW * 1.1, colH[i]);
+    }
+
+    // сетка годов
+    ctx.strokeStyle = 'rgba(255,255,255,.055)';
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px "IBM Plex Mono", monospace';
+    ctx.fillStyle = 'rgba(147,163,186,.85)';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < YEARS.length; i++){
+      if (i % 4 === 0){
+        ctx.beginPath(); ctx.moveTo(xs[i], padT - 6); ctx.lineTo(xs[i], padT + plotH + 4); ctx.stroke();
+        ctx.fillText(YEARS[i], xs[i], H - 8);
+      }
+    }
+
+    // режим подсветки
+    const sel = new Set();
+    let womenMode = false, gaps = false, dimAll = false;
+    if (state === '1896') sel.add('1896');
+    if (state === '1900'){ sel.add('1900'); womenMode = true; }
+    if (state === 'wars') gaps = true;
+    if (state === 'boycott'){ sel.add('1980'); sel.add('1984'); }
+    if (state === '2016') sel.add('2016');
+    if (state === '1936') sel.add('1936');
+    if (state === '1968') sel.add('1968');
+    if (state === '1992') sel.add('1992');
+
+    const hoverIdx = hoverYear >= 0 ? hoverYear : -1;
+    const dim = (state !== 'all' || hoverIdx >= 0) ? 0.05 : 0.62;
+
+    for (let i = 0; i < M; i++){
+      const yi = PTS[i][0], sex = PTS[i][3], fam = PTS[i][2];
+      const y = YEARS[yi];
+      let alpha = dim, col = colors[fam], r = 1.0;
+      const inSel = sel.size === 0 || sel.has(String(y));
+      const isHover = hoverIdx === yi;
+      if (hoverIdx >= 0 && !isHover) alpha = 0.06;
+      else if (hoverIdx >= 0 && isHover) { alpha = 1; r = 2.2; }
+      if (womenMode){
+        if (sex === 1){ alpha = 0.85; col = '#FFB27A'; r = 1.6; }
+        else alpha = 0.05;
+      } else if (sel.size && !inSel){
+        alpha = 0.07;
+      } else if (sel.size && inSel){
+        alpha = 0.92; r = 1.7;
+      }
+      if (gaps) { alpha = 0.42; }
+      if (famFilter >= 0){
+        if (fam === famFilter) { alpha = Math.max(alpha, .9); r = 1.45; }
+        else alpha = Math.min(alpha, .05);
+      }
+      const jx = (hsh(i) - 0.5) * layout.colW * 0.92;
+      const jy = (hsh(i + 7919) - 0.5) * 2.4;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = col;
+      ctx.fillRect(pos[i*2] + jx - r/2, pos[i*2+1] + jy - r/2, r, r);
+    }
+    ctx.globalAlpha = 1;
+
+    // пропуски 1916/1940/1944
+    if (gaps){
+      const marks = [[1916, '1916'], [1940, '1940'], [1944, '1944']];
+      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = 'rgba(238,116,68,.75)';
+      ctx.fillStyle = 'rgba(238,116,68,.95)';
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      for (const [yr, label] of marks){
+        const x = xForYear(yr);
+        if (x == null) continue;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, padT - 10);
+        ctx.fillStyle = 'rgba(238,116,68,.6)';
+      }
+      ctx.setLineDash([]);
+    }
+    // подписи выбранных колонок
+    if (sel.size && !womenMode){
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      for (const y of sel){
+        const i = YEARS.indexOf(Number(y));
+        if (i < 0) continue;
+        ctx.fillStyle = 'rgba(238,116,68,.95)';
+        ctx.fillText(y, xs[i], padT + plotH - colH[i] - 8);
+      }
+    }
+    if (womenMode){
+      ctx.fillStyle = 'rgba(255,178,122,.95)';
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('женщины', 10, padT + 14);
+      const i1900 = YEARS.indexOf(1900);
+      if (i1900 >= 0){
+        const x = xs[i1900], y = padT + plotH - colH[i1900] - 14;
+        ctx.strokeStyle = 'rgba(255,178,122,.6)';
+        ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x, padT + plotH - 6); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillText('1900 · 23 женщины', Math.min(Math.max(x, 80), W - 80), y);
+      }
+    }
+  }
+
+  function xForYear(yr){
+    const i = YEARS.indexOf(yr);
+    if (i >= 0) return layout.xs[i];
+    for (let j = 0; j < YEARS.length - 1; j++){
+      if (YEARS[j] < yr && yr < YEARS[j+1]){
+        const t = (yr - YEARS[j]) / (YEARS[j+1] - YEARS[j]);
+        return layout.xs[j] + t * (layout.xs[j+1] - layout.xs[j]);
+      }
+    }
+    return null;
+  }
+
+  /* ---------- легенда ---------- */
+  const legend = document.getElementById('legend');
+  FAM.forEach((f, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<i style="background:${f.color};color:${f.color}"></i>${f.name}`;
+    b.addEventListener('click', () => { famFilter = famFilter === i ? -1 : i; syncLegend(); render(); });
+    b.addEventListener('mouseenter', () => { famFilter = i; syncLegend(); render(); });
+    b.addEventListener('mouseleave', () => { famFilter = -1; syncLegend(); render(); });
+    legend.appendChild(b);
+  });
+  function syncLegend(){
+    [...legend.children].forEach((b, i) => b.classList.toggle('on', famFilter === i));
+  }
+
+  /* ---------- тултип ---------- */
+  function yearAtX(clientX){
+    if (!layout) return -1;
+    const r = cv.getBoundingClientRect();
+    const x = clientX - r.left;
+    let best = -1, bd = 1e9;
+    layout.xs.forEach((cx, i) => { const d = Math.abs(cx - x); if (d < bd){ bd = d; best = i; } });
+    return bd < layout.colW * 0.62 ? best : -1;
+  }
+  function showTip(i, clientX, clientY){
+    if (i < 0){ tip.style.opacity = 0; return; }
+    const y = YEARS[i], s = STATS[y];
+    const pct = s.athletes ? Math.round(100 * s.women / s.athletes) : 0;
+    tip.innerHTML = `<div class="y">${y} · ${s.city}</div>
+      <div class="city">${s.athletes.toLocaleString('ru-RU')} спортсменов</div>
+      <div class="row"><span>женщины</span><b>${s.women.toLocaleString('ru-RU')} · ${pct}%</b></div>
+      <div class="row"><span>страны</span><b>${s.nocs}</b></div>
+      <div class="row"><span>впервые</span><b>${s.debut.toLocaleString('ru-RU')}</b></div>`;
+    const r = box.getBoundingClientRect();
+    tip.style.left = Math.min(Math.max(clientX - r.left, 90), W - 90) + 'px';
+    tip.style.top = Math.max(clientY - r.top - 14, 80) + 'px';
+    tip.style.opacity = 1;
+  }
+  cv.addEventListener('mousemove', e => {
+    const i = yearAtX(e.clientX);
+    if (i !== hoverYear){ hoverYear = i; render(); }
+    showTip(i, e.clientX, e.clientY);
+  });
+  cv.addEventListener('mouseleave', () => { hoverYear = -1; render(); tip.style.opacity = 0; });
+  cv.addEventListener('touchstart', e => {
+    const t = e.touches[0]; const i = yearAtX(t.clientX);
+    hoverYear = i; render(); showTip(i, t.clientX, t.clientY);
+  }, {passive: true});
+
+  /* ---------- шаги ---------- */
+  const steps = [...document.querySelectorAll('.step')];
+  const labels = {
+    all: 'все · 1896—2016',
+    '1896': '1896 · Афины · 176 спортсменов',
+    '1900': '1900 · Париж · впервые женщины',
+    wars: 'пропуски · 1916 · 1940 · 1944',
+    boycott: '1980 · Москва и 1984 · Лос-Анджелес',
+    '2016': '2016 · Рио · 11 179 спортсменов',
+    '1936': '1936 · Берлин · 4 484 спортсмена',
+    '1968': '1968 · Мехико · 5 558 спортсменов',
+    '1992': '1992 · Барселона · 9 386 спортсменов'
+  };
+  function stepState(el){
+    const r = el.getBoundingClientRect();
+    const mid = window.innerHeight * 0.5;
+    return (r.top < mid && r.bottom > mid) ? el.dataset.state : null;
+  }
+  let raf = 0;
+  function onScroll(){
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const doc = document.documentElement;
+      bar.style.width = (100 * window.scrollY / (doc.scrollHeight - window.innerHeight)).toFixed(2) + '%';
+      let found = null;
+      for (const s of steps){ const st = stepState(s); if (st){ found = st; break; } }
+      if (found && found !== state){
+        state = found;
+        if (cv.animate) cv.animate([{opacity:.35},{opacity:1}], {duration:260, easing:'ease-out'});
+        note.textContent = labels[state] || '';
+        document.getElementById('footYear').textContent = state === 'all' ? '1896—2016' : (labels[state].split(' · ')[0]);
+        render();
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  window.addEventListener('resize', () => { measure(); render(); });
+  new ResizeObserver(() => { measure(); render(); }).observe(box);
+
+  measure();
+  render();
+  onScroll();
+})();
+</script>
+</body>
+</html>
