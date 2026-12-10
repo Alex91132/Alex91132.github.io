@@ -477,8 +477,8 @@
 
 <script>
 (async function(){
-  const data = await (await fetch('data.json')).json();
-  const YEARS = data.years, STATS = data.stats, FAM = data.families, REG = data.regions, PTS = data.points;
+  const data = await (await fetch('data.json?v=2026-12-10-r5')).json();
+  const YEARS = data.years, STATS = data.stats, FAM = data.families, REG = data.regions || [], PTS = data.points;
   const M = PTS.length;
 
   const cv = document.getElementById('sky');
@@ -635,15 +635,15 @@
           sx = cl.x + Math.cos(ang) * rad * 1.15;
           sy = cl.y + Math.sin(ang) * rad;
         }
-        if (rw > 0){
-          const cl = layout.regionClusters[PTS[i][5]];
+        if (rw > 0 && layout.regionClusters.length){
+          const cl = layout.regionClusters[PTS[i][5]] || layout.regionClusters[0];
           const ang = hsh(i * 5 + 13) * 6.283;
           const rad = Math.sqrt(hsh(i * 9 + 7)) * cl.r;
           rx = cl.x + Math.cos(ang) * rad * 1.15;
           ry = cl.y + Math.sin(ang) * rad;
         }
         let mx = px, my = py;
-        if (wM > 0){
+        if (wM > 0 && layout.matrix.length){
           const cell = layout.matrix[PTS[i][5] * FAM.length + fam];
           const ang = hsh(i * 11 + 17) * 6.283;
           const rad = Math.sqrt(hsh(i * 13 + 19)) * cell.r;
@@ -993,6 +993,11 @@
       : mode === 'matrix' ? 'матрица: регионы × виды спорта'
       : (steps.find(s => s.dataset.state === state)?.dataset.label || labels[state] || '');
   });
+
+  if (!REG.length){
+    document.querySelectorAll('#layers button[data-layer="regions"], #layers button[data-layer="matrix"]')
+      .forEach(b => b.remove());
+  }
 
   steps[0].classList.add('active');
   measure();
