@@ -94,6 +94,8 @@
   .art path,.art circle,.art line{stroke-dasharray:240;stroke-dashoffset:240;
        transition:stroke-dashoffset 1.1s ease .1s}
   .step.active .art path,.step.active .art circle,.step.active .art line{stroke-dashoffset:0}
+  .step.active .art{animation:artFloat 5s ease-in-out infinite}
+  @keyframes artFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   .tip{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-100%);
        background:rgba(17,26,43,.94);border:1px solid var(--line);border-radius:10px;
        padding:10px 12px;min-width:170px;box-shadow:0 14px 40px rgba(0,0,0,.45);transition:opacity .12s;z-index:5}
@@ -183,6 +185,7 @@
         <button data-layer="medals">медалисты</button>
         <button data-layer="clusters">по спорту</button>
         <button data-layer="regions">по регионам</button>
+        <button data-layer="matrix">матрица</button>
       </div>
       <div class="legend" id="legend"></div>
     </div>
@@ -488,7 +491,8 @@
   const prev = document.getElementById('skyPrev');
   const pctx = prev.getContext('2d');
   let layer = 'all';
-  let wS = 0, wR = 0, tS = 0, tR = 0, weighRaf = 0;
+  let wS = 0, wR = 0, wM = 0, tS = 0, tR = 0, tM = 0, weighRaf = 0;
+  let camK = 1, camX = 0, camTK = 1, camTX = 0, camRaf = 0;
 
   let W = 0, H = 0, dpr = 1, layout = null;
   let state = 'all', hoverYear = -1, famFilter = -1;
@@ -538,6 +542,14 @@
     });
     layout.sportClusters = FAM.map(cluster);
     layout.regionClusters = REG.map(cluster);
+    // матрица: столбец — вид спорта, строка — регион
+    layout.matrix = [];
+    const mw = plotW / FAM.length, mh = plotH / REG.length;
+    for (let r = 0; r < REG.length; r++){
+      for (let f = 0; f < FAM.length; f++){
+        layout.matrix.push({ x: padL + (f + 0.5) * mw, y: padT + (r + 0.5) * mh, r: Math.min(mw, mh) * 0.30 });
+      }
+    }
   }
 
   /* ---------- отрисовка ---------- */
@@ -546,7 +558,12 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (!layout) measure();
-    const {padT, plotH, pos, xs, colH, colW} = layout;
+    const {padL, padT, plotW, plotH, pos, xs, colH, colW} = layout;
+
+    // камера: сетка, точки и подписи в одном масштабе
+    ctx.save();
+    ctx.translate(camX, 0);
+    ctx.scale(camK, 1);
 
     // мягкое свечение под колонками (только в хронологии)
     if (wS + wR < 0.5) for (let i = 0; i < YEARS.length; i++){
@@ -608,7 +625,7 @@
       const jx = (hsh(i) - 0.5) * layout.colW * 0.92;
       const jy = (hsh(i + 7919) - 0.5) * 2.4;
       let px = pos[i*2] + jx, py = pos[i*2+1] + jy;
-      if (wS > 0.001 || wR > 0.001){
+      if (wS > 0.001 || wR > 0.001 || wM > 0.001){
         const sw = Math.max(0, Math.min(1, wS)), rw = Math.max(0, Math.min(1, wR));
         let sx = px, sy = py, rx = px, ry = py;
         if (sw > 0){
@@ -625,13 +642,40 @@
           rx = cl.x + Math.cos(ang) * rad * 1.15;
           ry = cl.y + Math.sin(ang) * rad;
         }
-        const tw = Math.max(0, 1 - sw - rw);
-        px = px * tw + sx * sw + rx * rw;
-        py = py * tw + sy * sw + ry * rw;
+        let mx = px, my = py;
+        if (wM > 0){
+          const cell = layout.matrix[PTS[i][5] * FAM.length + fam];
+          const ang = hsh(i * 11 + 17) * 6.283;
+          const rad = Math.sqrt(hsh(i * 13 + 19)) * cell.r;
+          mx = cell.x + Math.cos(ang) * rad;
+          my = cell.y + Math.sin(ang) * rad;
+        }
+        const tw = Math.max(0, 1 - sw - rw - Math.max(0, Math.min(1, wM)));
+        const mwt = Math.max(0, Math.min(1, wM));
+        px = px * tw + sx * sw + rx * rw + mx * mwt;
+        py = py * tw + sy * sw + ry * rw + my * mwt;
       }
       ctx.globalAlpha = alpha;
       ctx.fillStyle = col;
       ctx.fillRect(px - r/2, py - r/2, r, r);
+    }
+    if (wM > 0.35 && layout.matrix){
+      ctx.globalAlpha = Math.min(1, (wM - 0.35) / 0.5);
+      ctx.font = '10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      REG.forEach((r, i) => {
+        const y = padT + (i + 0.5) * (plotH / REG.length) + 3;
+        ctx.fillStyle = 'rgba(11,17,29,.82)';
+        ctx.fillRect(2, y - 11, 70, 14);
+        ctx.fillStyle = r.color;
+        ctx.fillText(r.name, 6, y);
+      });
+      ctx.textAlign = 'center';
+      const shorts = ['ЛЕГК.', 'ПЛАВ.', 'ГИМН.', 'ИГР.', 'ЕДИН.', 'ДР.'];
+      FAM.forEach((f, i) => {
+        ctx.fillStyle = f.color;
+        ctx.fillText(shorts[i], padL + (i + 0.5) * (plotW / FAM.length), padT - 8);
+      });
     }
     ctx.globalAlpha = 1;
 
@@ -684,6 +728,8 @@
         ctx.fillText(y, xs[i], padT + plotH - colH[i] - 8);
       }
     }
+    ctx.restore();
+
     if (womenMode){
       ctx.fillStyle = 'rgba(255,178,122,.95)';
       ctx.font = '11px "IBM Plex Mono", monospace';
@@ -730,7 +776,7 @@
   function yearAtX(clientX){
     if (!layout) return -1;
     const r = cv.getBoundingClientRect();
-    const x = clientX - r.left;
+    const x = (clientX - r.left - camX) / camK;
     let best = -1, bd = 1e9;
     layout.xs.forEach((cx, i) => { const d = Math.abs(cx - x); if (d < bd){ bd = d; best = i; } });
     return bd < layout.colW * 0.62 ? best : -1;
@@ -792,15 +838,30 @@
       prev.style.opacity = '0';
     });
   }
-  function animateWeights(ns, nr){
-    tS = ns; tR = nr;
+  function animateCam(k, x){
+    camTK = k; camTX = x;
+    if (camRaf) cancelAnimationFrame(camRaf);
+    const step = () => {
+      const dk = camTK - camK, dx = camTX - camX;
+      if (Math.abs(dk) < 0.001 && Math.abs(dx) < 0.5){
+        camK = camTK; camX = camTX; render(); camRaf = 0; return;
+      }
+      camK += dk * 0.12; camX += dx * 0.12;
+      render();
+      camRaf = requestAnimationFrame(step);
+    };
+    camRaf = requestAnimationFrame(step);
+  }
+
+  function animateWeights(ns, nr, nm){
+    tS = ns; tR = nr; tM = nm || 0;
     if (weighRaf) cancelAnimationFrame(weighRaf);
     const step = () => {
-      const ds = tS - wS, dr = tR - wR;
-      if (Math.abs(ds) < 0.002 && Math.abs(dr) < 0.002){
-        wS = tS; wR = tR; render(); weighRaf = 0; return;
+      const ds = tS - wS, dr = tR - wR, dm = tM - wM;
+      if (Math.abs(ds) < 0.002 && Math.abs(dr) < 0.002 && Math.abs(dm) < 0.002){
+        wS = tS; wR = tR; wM = tM; render(); weighRaf = 0; return;
       }
-      wS += ds * 0.14; wR += dr * 0.14;
+      wS += ds * 0.14; wR += dr * 0.14; wM += dm * 0.14;
       render();
       weighRaf = requestAnimationFrame(step);
     };
@@ -844,6 +905,7 @@
     if (Math.abs(p - sceneProgress) > 0.003){
       sceneProgress = p;
       const e = p * p * (3 - 2 * p);
+      wM = 0;
       if (e <= 0.5){ wS = e * 2; wR = 0; }
       else { wS = 2 - e * 2; wR = e * 2 - 1; }
       const stage = e < 0.5 ? 'спорт' : 'регионы';
@@ -864,7 +926,17 @@
       if (found && found !== state){
         state = found;
         if (found !== 'clouds') sceneProgress = -1;
-        if (found !== 'clouds' && (wS > 0 || wR > 0)) animateWeights(0, 0);
+        if (found !== 'clouds' && (wS > 0 || wR > 0 || wM > 0)) animateWeights(0, 0, 0);
+        if (/^\d{4}$/.test(found) && layout){
+          const i = YEARS.indexOf(Number(found));
+          if (i >= 0){
+            const k = 1.12;
+            const tx = Math.min(0, Math.max(W - k * W, W * 0.55 - k * layout.xs[i]));
+            animateCam(k, tx);
+          }
+        } else {
+          animateCam(1, 0);
+        }
         snapshot(); fadePrev();
         const stepEl = steps.find(s => s.dataset.state === found);
         steps.forEach(s => s.classList.toggle('active', s === stepEl));
@@ -910,12 +982,15 @@
     const mode = b.dataset.layer;
     layer = mode === 'medals' ? 'medals' : 'all';
     [...document.querySelectorAll('#layers button')].forEach(x => x.classList.toggle('on', x === b));
-    if (mode === 'clusters') animateWeights(1, 0);
-    else if (mode === 'regions') animateWeights(0, 1);
-    else animateWeights(0, 0);
+    animateCam(1, 0);
+    if (mode === 'clusters') animateWeights(1, 0, 0);
+    else if (mode === 'regions') animateWeights(0, 1, 0);
+    else if (mode === 'matrix') animateWeights(0, 0, 1);
+    else animateWeights(0, 0, 0);
     note.textContent = mode === 'medals' ? 'только медалисты дебюта'
       : mode === 'clusters' ? 'облако по видам спорта'
       : mode === 'regions' ? 'облако по регионам'
+      : mode === 'matrix' ? 'матрица: регионы × виды спорта'
       : (steps.find(s => s.dataset.state === state)?.dataset.label || labels[state] || '');
   });
 
