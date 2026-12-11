@@ -47,6 +47,9 @@
   .hero .sub{margin:26px 0 0;max-width:620px;font-size:clamp(16px,1.5vw,21px);line-height:1.55;color:#C9D4E4}
   .hero .meta{margin-top:42px;display:flex;gap:26px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
   .hero .meta b{display:block;font-family:var(--sans);font-size:26px;color:var(--ink);font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+  .lang{position:absolute;top:22px;right:7vw;z-index:20;display:flex;gap:6px;font-family:var(--mono);font-size:11px}
+  .lang button{border:1px solid var(--line);background:none;color:var(--muted);padding:4px 9px;border-radius:999px;cursor:pointer}
+  .lang button.on{color:#0B111D;background:var(--mustard);border-color:var(--mustard)}
   .hero .go{position:absolute;left:7vw;bottom:5vh;font-family:var(--mono);font-size:12px;color:var(--muted);
             display:flex;align-items:center;gap:10px}
   .hero .go span{display:inline-block;animation:down 1.8s ease-in-out infinite}
@@ -153,6 +156,10 @@
 <div class="progress"><i id="bar"></i></div>
 
 <header class="hero">
+  <div class="lang" id="lang">
+    <button data-l="ru">RU</button>
+    <button data-l="en">EN</button>
+  </div>
   <svg class="deco" viewBox="0 0 400 400" aria-hidden="true">
     <defs>
       <radialGradient id="g1" cx="50%" cy="50%"><stop offset="0%" stop-color="#E9B651" stop-opacity=".35"/><stop offset="100%" stop-color="#E9B651" stop-opacity="0"/></radialGradient>
@@ -509,6 +516,180 @@
 <script>
 (async function(){
   const data = await (await fetch('data.json?v=2026-12-10-r5')).json();
+  const EN = {
+    all: ["One dot — one person",
+      "Everyone who ever made an Olympic debut between 1896 and 2016. A column is a Games year; height is how many newcomers came. Colour is sport group.",
+      ["dots", "columns", "sport groups"], "all · 1896—2016"],
+    "1896": ["Athens: 176 people for the whole world",
+      "The first modern Games gathered 176 athletes from 12 countries. No women at all — they would appear four years later.",
+      ["athletes", "countries", "sports"], "1896 · Athens · 176 athletes"],
+    "1900": ["Paris: women for the first time",
+      "23 women out of 1,224 athletes — under two percent. It would take almost a century to reach 45%.",
+      ["women", "of participants", "countries"], "1900 · Paris · women debut"],
+    "1904": ["St. Louis: the Games and 'Anthropology Days'",
+      "650 athletes from 15 countries. Organisers also staged 'Anthropology Days', sorting people by 'race' — a dark page later condemned.",
+      ["athletes", "countries", "women"], "1904 · St. Louis · 650 athletes"],
+    "1908": ["London: the marathon and 22 countries",
+      "2,024 athletes from 22 countries. The marathon distance was fixed here at 42.195 km.",
+      ["athletes", "countries", "women"], "1908 · London · 2,024 athletes"],
+    "1912": ["Stockholm: five continents",
+      "2,409 athletes from 29 countries. For the first time athletes came from all five continents.",
+      ["athletes", "countries", "continents"], "1912 · Stockholm · 2,409 athletes"],
+    "1920": ["Antwerp: flag and oath",
+      "First Games after WWI: 2,676 athletes from 29 countries. Germany and its allies were not invited; the Olympic flag and oath appeared.",
+      ["athletes", "countries", "women (3%)"], "1920 · Antwerp · 2,676 athletes"],
+    "1924": ["Paris: the Olympic Village",
+      "3,256 athletes from 45 countries. The first Olympic Village was built — the Games became a three-week home too.",
+      ["athletes", "countries", "women"], "1924 · Paris · 3,256 athletes"],
+    "1928": ["Amsterdam: women on the track",
+      "Women competed in athletics and gymnastics for the first time. Their share jumped to 10%.",
+      ["athletes", "women (10%)", "countries"], "1928 · Amsterdam · 3,247 athletes"],
+    "1932": ["Los Angeles: Games in the Depression",
+      "The Great Depression cut the Games to 1,922 athletes from 47 countries. The first men's Olympic Village opened.",
+      ["athletes", "countries", "women"], "1932 · Los Angeles · 1,922 athletes"],
+    "1936": ["Berlin: the Games as politics",
+      "49 countries, 4,484 athletes, 8% women. The Games were televised for the first time and used as a regime showcase.",
+      ["athletes", "women", "countries"], "1936 · Berlin · 4,484 athletes"],
+    wars: ["No Games at all",
+      "Three times the Olympics were cancelled by world wars: 1916, 1940, 1944. On the chart these are cut-out columns, not zeros.",
+      ["cancelled", "cancelled", "cancelled"], "gaps · 1916 · 1940 · 1944"],
+    "1948": ["London: first after WWII",
+      "4,402 athletes from 59 countries — again without Germany and Japan. Women were already 10%.",
+      ["athletes", "countries", "women"], "1948 · London · 4,402 athletes"],
+    "1952": ["Helsinki: the USSR and Israel arrive",
+      "4,932 athletes from 69 countries. The USSR and Israel debuted; the Games became truly global.",
+      ["athletes", "countries", "women"], "1952 · Helsinki · 4,932 athletes"],
+    "1956": ["Melbourne: first south of the equator",
+      "3,347 athletes from 72 countries. The first Games in the Southern Hemisphere, hit by boycotts over Suez and Hungary.",
+      ["athletes", "countries", "women"], "1956 · Melbourne · 3,347 athletes"],
+    "1960": ["Rome: the Games on television",
+      "5,352 athletes from 84 countries. For the first time the Games were widely televised beyond the host country.",
+      ["athletes", "countries", "women (11%)"], "1960 · Rome · 5,352 athletes"],
+    "1964": ["Tokyo: first Games in Asia",
+      "5,137 athletes from 93 countries. The first live satellite broadcast to another continent.",
+      ["athletes", "countries", "women (13%)"], "1964 · Tokyo · 5,137 athletes"],
+    "1968": ["Mexico City: records and protest",
+      "At 2,240 m world records fell; on the podium Black athletes raised their fists — politics returned from another side.",
+      ["athletes", "women (14%)", "countries"], "1968 · Mexico City · 5,558 athletes"],
+    "1972": ["Munich: the Games and a terrorist attack",
+      "7,114 athletes from 121 countries. The Games were overshadowed by the attack that killed 11 Israeli team members and a German policeman.",
+      ["athletes", "countries", "women"], "1972 · Munich · 7,114 athletes"],
+    "1976": ["Montreal: the African boycott",
+      "6,073 athletes from 92 countries. An African boycott over New Zealand's presence kept many strong teams away.",
+      ["athletes", "countries", "women"], "1976 · Montreal · 6,073 athletes"],
+    "1980": ["Moscow: the Western boycott",
+      "5,259 athletes from 80 countries instead of the usual 150. The USA and dozens of others stayed away.",
+      ["athletes", "countries", "women"], "1980 · Moscow · 5,259 athletes"],
+    "1984": ["Los Angeles: the answering boycott",
+      "6,798 athletes from 140 countries. The USSR and its allies did not come. For many athletes it was their only Games.",
+      ["athletes", "countries", "women"], "1984 · Los Angeles · 6,798 athletes"],
+    "1988": ["Seoul: doping comes out",
+      "8,454 athletes from 159 countries. Ben Johnson won the 100 m and lost the gold two days later.",
+      ["athletes", "countries", "women"], "1988 · Seoul · 8,454 athletes"],
+    "1992": ["Barcelona: professionals and new countries",
+      "After the USSR and the Eastern bloc dissolved, 169 countries came; women were 29%. The NBA 'Dream Team' played.",
+      ["athletes", "women", "countries"], "1992 · Barcelona · 9,386 athletes"],
+    "1996": ["Atlanta: a century of Games",
+      "10,339 athletes from 197 countries — 100 years of the modern Olympics.",
+      ["athletes", "countries", "women"], "1996 · Atlanta · 10,339 athletes"],
+    "2000": ["Sydney: 200 countries",
+      "The biggest Games so far: 10,647 athletes, 200 countries, 38% women.",
+      ["athletes", "countries", "women"], "2000 · Sydney · 10,647 athletes"],
+    "2004": ["Athens: back home",
+      "10,557 athletes from 201 countries — the Games returned where they began, 108 years later.",
+      ["athletes", "countries", "women"], "2004 · Athens · 10,557 athletes"],
+    "2008": ["Beijing: 204 countries",
+      "10,899 athletes from 204 countries. The first Games in China.",
+      ["athletes", "countries", "women"], "2008 · Beijing · 10,899 athletes"],
+    "2012": ["London: women in every delegation",
+      "10,517 athletes from 205 countries. For the first time every delegation brought at least one woman.",
+      ["athletes", "countries", "women"], "2012 · London · 10,517 athletes"],
+    "2016": ["Rio: 11,179 and almost half women",
+      "The last Games in this slice: 207 countries, 34 sports, 45% women.",
+      ["athletes", "women", "countries"], "2016 · Rio · 11,179 athletes"],
+    clouds: ["Let's build a cloud by sport",
+      "Scroll on: dots fly from the timeline into six clouds by sport, then regroup by region.",
+      [], "cloud by sport"],
+    chord: ["Who is strong where",
+      "Scroll: dots dissolve and ribbons appear between regions and sports. Ribbon width is how many debutants a region gave to that sport.",
+      [], "connections: regions × sports"]
+  };
+
+  const UI = {
+    ru: {kicker:"1896 — 2016 · летние Игры", l1:"120 ЛЕТ", l2:"ОЛИМПИАД",
+      sub:"Каждая звезда — спортсмен, который впервые приехал на Игры. Цвет — вид спорта. Густота — то, как росла Олимпиада: от 176 человек в Афинах до 11 179 в Рио.",
+      meta:["дебютантов","Игр","стран","вида спорта"], go:"Погнали",
+      legend:["Лёгкая атлетика","Плавание","Гимнастика","Игровые","Единоборства","Другие"],
+      regions:["Европа","Азия","Африка","Америка","Океания","Другое"],
+      foot:"каждая точка — спортсмен · первый год на Играх",
+      tip:["спортсменов","женщины","страны","впервые","с медалью"],
+      sources:"<h2>Источники и метод</h2><ol><li>Данные: <a href=\"https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results\">120 years of Olympic history: athletes and results</a> — скрап sports-reference (rgriff23), летние Игры 1896–2016, 271 116 строк.</li><li>«Дебютант» — спортсмен, впервые выступивший на летних Играх; Внеочередные Игры 1906 исключены, зимние не входят. 116 175 уникальных дебютантов.</li><li>Медалист дебюта — выиграл медаль на своих первых Играх (20 219 человек).</li><li>Регионы — континенты по коду NOC: справочник стран и 21 ручное исправление; 1 584 человека — «Другое».</li><li>Число стран — число разных NOC в году; женщины и виды спорта — по уникальным участникам и дисциплинам.</li><li>Приёмы подачи вдохновлены работами «65 лет на орбите», «Премия мира» и «Анатомия страха»; код и данные у нас свои.</li></ol>",
+      layers:{all:"все", medals:"медалисты", clusters:"по спорту", regions:"по регионам", matrix:"матрица"},
+      footer:"Прототип · данные 1896–2016 · 2026"},
+    en: {kicker:"1896 — 2016 · Summer Games", l1:"120 YEARS", l2:"OF OLYMPICS",
+      sub:"Every star is an athlete who came to the Games for the first time. Colour is sport group. Density is how the Olympics grew: from 176 in Athens to 11,179 in Rio.",
+      meta:["debutants","Games","countries","sports"], go:"Let's go",
+      legend:["Athletics","Aquatics","Gymnastics","Team sports","Combat","Other"],
+      regions:["Europe","Asia","Africa","Americas","Oceania","Other"],
+      foot:"each dot is an athlete · first Games year",
+      tip:["athletes","women","countries","first-timers","with a medal"],
+      sources:"<h2>Sources & method</h2><ol><li>Data: <a href=\"https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results\">120 years of Olympic history: athletes and results</a> — scraped from sports-reference (rgriff23), Summer Games 1896–2016, 271,116 rows.</li><li>“Debutant” = first appearance at a Summer Games; the 1906 Intercalated Games are excluded, Winter Games are not included. 116,175 unique debutants.</li><li>Debut medalist = won a medal at their first Games (20,219 people).</li><li>Regions are continents by NOC code: a country reference plus 21 manual fixes; 1,584 people are “Other”.</li><li>Country count = number of distinct NOCs in a year; women and sports count unique participants and disciplines.</li><li>Presentation techniques were inspired by “65 Years in Orbit”, “Peace Prize” and “Anatomy of Fear”; the code and data here are our own.</li></ol>",
+      layers:{all:"all", medals:"medalists", clusters:"by sport", regions:"by region", matrix:"matrix"},
+      footer:"Prototype · data 1896–2016 · 2026"}
+  };
+
+  let lang = localStorage.getItem('olyLang') || 'ru';
+  function tr(key){ return UI[lang][key]; }
+  function nameFam(i){ return lang === 'en' ? UI.en.legend[i] : FAM[i].name; }
+  function nameReg(i){ return lang === 'en' ? UI.en.regions[i] : REG[i].name; }
+
+  function labelFor(state, el){
+    if (lang === 'en' && EN[state]) return EN[state][3];
+    return (el && el.dataset.label) || labels[state] || '';
+  }
+
+  function applyLang(){
+    const u = UI[lang];
+    document.documentElement.lang = lang;
+    document.querySelector('.kicker').textContent = u.kicker;
+    document.querySelector('.hero h1 .l1').textContent = u.l1;
+    document.querySelector('.hero h1 .l2').textContent = u.l2;
+    document.querySelector('.sub').textContent = u.sub;
+    document.querySelectorAll('.hero .meta div').forEach((d, i) => {
+      const b = d.querySelector('b');
+      d.textContent = '';
+      d.appendChild(b);
+      d.appendChild(document.createTextNode(' ' + u.meta[i]));
+    });
+    document.querySelector('.go').textContent = u.go + ' ↓';
+    document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+    document.querySelectorAll('#layers button').forEach(b => { b.textContent = tr('layers')[b.dataset.layer] || b.textContent; });
+    document.querySelector('.chart-foot span').textContent = u.foot;
+    document.querySelector('.sources').innerHTML = u.sources;
+    document.querySelector('footer').textContent = u.footer;
+    steps.forEach(sec => {
+      const st = sec.dataset.state;
+      const e = EN[st];
+      if (!e) return;
+      sec.querySelector('h2').textContent = e[0];
+      sec.querySelector('p').textContent = e[1];
+      sec.querySelectorAll('.fig div').forEach((d, i) => {
+        if (!e[2][i]) return;
+        const b = d.querySelector('b');
+        d.textContent = '';
+        if (b){ d.appendChild(b); }
+        d.appendChild(document.createTextNode(e[2][i]));
+      });
+      const hint = sec.querySelector('.hint');
+      if (hint && lang === 'en') hint.textContent = st === 'clouds' ? 'scroll: sport → regions →' : 'scroll: connections →';
+    });
+    legend.querySelectorAll('button').forEach((b, i) => { if (UI[lang].legend[i]) b.lastChild.textContent = UI[lang].legend[i]; });
+    const cur = steps.find(s => s.dataset.state === state);
+    note.textContent = labelFor(state, cur);
+    render();
+  }
+
+
   const YEARS = data.years, STATS = data.stats, FAM = data.families, REG = data.regions || [], PTS = data.points;
   const M = PTS.length;
   const COUNTS = REG.map(() => FAM.map(() => 0));
@@ -578,8 +759,9 @@
     layout.sportClusters = FAM.map(cluster);
     layout.regionClusters = REG.map(cluster);
     // матрица: столбец — вид спорта, строка — регион
+    const narrow = W < 700;
     layout.chord = REG.length ? {
-      lx: padL + 86, rx: padL + plotW - 86,
+      lx: padL + (narrow ? 52 : 86), rx: padL + plotW - (narrow ? 52 : 86),
       ysR: REG.map((_, i) => padT + plotH * (0.14 + 0.135 * i)),
       ysF: FAM.map((_, i) => padT + plotH * (0.14 + 0.135 * i))
     } : null;
@@ -709,13 +891,13 @@
         ctx.fillStyle = 'rgba(11,17,29,.82)';
         ctx.fillRect(2, y - 11, 70, 14);
         ctx.fillStyle = r.color;
-        ctx.fillText(r.name, 6, y);
+        ctx.fillText(nameReg(i), 6, y);
       });
       ctx.textAlign = 'center';
       const shorts = ['ЛЕГК.', 'ПЛАВ.', 'ГИМН.', 'ИГР.', 'ЕДИН.', 'ДР.'];
       FAM.forEach((f, i) => {
         ctx.fillStyle = f.color;
-        ctx.fillText(shorts[i], padL + (i + 0.5) * (plotW / FAM.length), padT - 8);
+        ctx.fillText((lang === 'en' ? ['ATHLETICS','AQUATICS','GYMNASTICS','TEAM','COMBAT','OTHER'] : shorts)[i], padL + (i + 0.5) * (plotW / FAM.length), padT - 8);
       });
     }
     ctx.globalAlpha = 1;
@@ -738,12 +920,16 @@
         }
       }
       ctx.globalAlpha = wC;
-      ctx.font = '11px "IBM Plex Mono", monospace';
+      const narrow = W < 700;
+      ctx.font = narrow ? '9px "IBM Plex Mono", monospace' : '11px "IBM Plex Mono", monospace';
+      const shortReg = lang === 'en'
+        ? ['EUROPE','ASIA','AFRICA','AMERICAS','OCEANIA','OTHER']
+        : ['ЕВРОПА','АЗИЯ','АФРИКА','АМЕРИКА','ОКЕАНИЯ','ДРУГОЕ'];
       ctx.textAlign = 'right';
-      REG.forEach((r, i) => { ctx.fillStyle = r.color; ctx.fillText(r.name.toUpperCase(), ch.lx - 10, ch.ysR[i] + 4); });
+      REG.forEach((r, i) => { ctx.fillStyle = r.color; ctx.fillText((narrow ? shortReg : shortReg)[i], ch.lx - 6, ch.ysR[i] + 4); });
       ctx.textAlign = 'left';
       const shortFam = ['ЛЁГК. АТЛ.', 'ПЛАВАНИЕ', 'ГИМНАСТ.', 'ИГРОВЫЕ', 'ЕДИНОБ.', 'ДРУГИЕ'];
-      FAM.forEach((f, i) => { ctx.fillStyle = f.color; ctx.fillText(shortFam[i] || f.name.toUpperCase(), ch.rx + 10, ch.ysF[i] + 4); });
+      FAM.forEach((f, i) => { ctx.fillStyle = f.color; ctx.fillText((lang === 'en' ? ['ATHLETICS','AQUATICS','GYMNASTICS','TEAM','COMBAT','OTHER'] : shortFam)[i] || nameFam(i).toUpperCase(), ch.rx + 6, ch.ysF[i] + 4); });
       ctx.globalAlpha = 1;
       ctx.restore();
     }
@@ -773,7 +959,7 @@
       FAM.forEach((f, i) => {
         const cl = layout.sportClusters[i];
         ctx.fillStyle = f.color;
-        ctx.fillText(f.name.toUpperCase(), cl.x, cl.y - cl.r - 10);
+        ctx.fillText(nameFam(i).toUpperCase(), cl.x, cl.y - cl.r - 10);
       });
     }
     if (wR > 0.35){
@@ -781,7 +967,7 @@
       REG.forEach((r, i) => {
         const cl = layout.regionClusters[i];
         ctx.fillStyle = r.color;
-        ctx.fillText(r.name.toUpperCase(), cl.x, cl.y - cl.r - 10);
+        ctx.fillText(nameReg(i).toUpperCase(), cl.x, cl.y - cl.r - 10);
       });
     }
     ctx.globalAlpha = 1;
@@ -803,14 +989,14 @@
       ctx.fillStyle = 'rgba(255,178,122,.95)';
       ctx.font = '11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('женщины', 10, padT + 14);
+      ctx.fillText(lang === 'en' ? 'women' : 'женщины', 10, padT + 14);
       const i1900 = YEARS.indexOf(1900);
       if (i1900 >= 0){
         const x = xs[i1900], y = padT + plotH - colH[i1900] - 14;
         ctx.strokeStyle = 'rgba(255,178,122,.6)';
         ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x, padT + plotH - 6); ctx.stroke();
         ctx.textAlign = 'center';
-        ctx.fillText('1900 · 23 женщины', Math.min(Math.max(x, 80), W - 80), y);
+        ctx.fillText(lang === 'en' ? '1900 · 23 women' : '1900 · 23 женщины', Math.min(Math.max(x, 80), W - 80), y);
       }
     }
   }
@@ -855,11 +1041,11 @@
     const y = YEARS[i], s = STATS[y];
     const pct = s.athletes ? Math.round(100 * s.women / s.athletes) : 0;
     tip.innerHTML = `<div class="y">${y} · ${s.city}</div>
-      <div class="city">${s.athletes.toLocaleString('ru-RU')} спортсменов</div>
-      <div class="row"><span>женщины</span><b>${s.women.toLocaleString('ru-RU')} · ${pct}%</b></div>
-      <div class="row"><span>страны</span><b>${s.nocs}</b></div>
-      <div class="row"><span>впервые</span><b>${s.debut.toLocaleString('ru-RU')}</b></div>
-      <div class="row"><span>с медалью</span><b>${s.medals.toLocaleString('ru-RU')}</b></div>
+      <div class="city">${s.athletes.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')} ${tr('tip')[0]}</div>
+      <div class="row"><span>${tr('tip')[1]}</span><b>${s.women.toLocaleString('ru-RU')} · ${pct}%</b></div>
+      <div class="row"><span>${tr('tip')[2]}</span><b>${s.nocs}</b></div>
+      <div class="row"><span>${tr('tip')[3]}</span><b>${s.debut.toLocaleString('ru-RU')}</b></div>
+      <div class="row"><span>${tr('tip')[4]}</span><b>${s.medals.toLocaleString('ru-RU')}</b></div>
       ${(s.names && s.names.length) ? `<div class="names">${s.names.slice(0, 3).join(' · ')}</div>` : ''}`;
     const r = box.getBoundingClientRect();
     tip.style.left = Math.min(Math.max(clientX - r.left, 90), W - 90) + 'px';
@@ -974,6 +1160,7 @@
     const p = Math.min(1, Math.max(0, (window.scrollY - top) / Math.max(1, h - vh)));
     if (Math.abs(p - chordProgress) > 0.003){
       chordProgress = p;
+      wS = 0; wR = 0; wM = 0;
       wC = p * p * (3 - 2 * p);
       note.textContent = `связи · ${Math.round(p * 100)} %`;
       render();
@@ -1028,11 +1215,11 @@
         steps.forEach(s => s.classList.toggle('active', s === stepEl));
         if (stepEl) animateCounters(stepEl);
         if (cv.animate) cv.animate([{opacity:.35},{opacity:1}], {duration:260, easing:'ease-out'});
-        note.textContent = (stepEl && stepEl.dataset.label) || labels[state] || '';
+        note.textContent = labelFor(found, stepEl);
         document.getElementById('footYear').textContent =
           found === 'clouds' ? 'спорт → регионы'
           : state === 'all' ? '1896—2016'
-          : ((stepEl && stepEl.dataset.label) || labels[state] || '').split(' · ')[0];
+          : labelFor(found, stepEl).split(' · ')[0];
         render();
       }
       updateScene();
@@ -1081,11 +1268,20 @@
       : (steps.find(s => s.dataset.state === state)?.dataset.label || labels[state] || '');
   });
 
+  document.getElementById('lang').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    lang = b.dataset.l;
+    localStorage.setItem('olyLang', lang);
+    applyLang();
+  });
+
   if (!REG.length){
     document.querySelectorAll('#layers button[data-layer="regions"], #layers button[data-layer="matrix"]')
       .forEach(b => b.remove());
   }
 
+  applyLang();
   steps[0].classList.add('active');
   measure();
   render();
