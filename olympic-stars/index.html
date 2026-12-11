@@ -71,7 +71,11 @@
   .step .fig b{display:block;font-family:var(--sans);font-size:22px;color:var(--ink);font-weight:700;margin-top:3px}
 
   .step.scene{min-height:210vh;align-items:flex-start;padding-top:12vh}
-  .step.scene .card{position:sticky;top:10vh}
+  .step.scene .card{position:sticky;top:10vh;opacity:0;transition:opacity .35s ease}
+  .step.scene.active .card{opacity:1}
+  body.in-scene .step:not(.scene) .card{opacity:0;transition:opacity .3s ease}
+  .scene-stats{margin-top:14px;font-size:13px;line-height:1.55;color:#CFDAE8;max-width:360px}
+  .scene-stats b{color:var(--ink)}
   .step.scene .hint{margin-top:18px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;
                     color:var(--muted);text-transform:uppercase}
   .chart-wrap{position:sticky;top:0;height:100svh;padding:3vh 0 2vh;display:flex;flex-direction:column}
@@ -104,6 +108,8 @@
        padding:10px 12px;min-width:170px;box-shadow:0 14px 40px rgba(0,0,0,.45);transition:opacity .12s;z-index:5}
   .tip .y{font-family:var(--mono);font-size:11px;color:var(--orange);letter-spacing:.08em}
   .tip .city{font-weight:700;font-size:14px;margin-top:2px}
+  .tip{max-width:280px}
+  .tip .names{margin-top:7px;font-family:var(--sans);font-size:12px;line-height:1.35;color:#DCE5F2}
   .tip .row{display:flex;justify-content:space-between;gap:18px;font-family:var(--mono);font-size:10.5px;
             color:var(--muted);margin-top:5px}
   .tip .row b{color:var(--ink);font-weight:500}
@@ -465,6 +471,7 @@
            затем перестроятся по регионам мира. Видно, кто и откуда наполнял
            Олимпиаду.</p>
         <div class="hint">прокрутите: спорт → регионы →</div>
+        <div class="scene-stats" id="statsClouds"></div>
       </div>
     </section>
     <section class="step scene scene2" data-state="chord" data-label="связи: регионы × спорт">
@@ -475,6 +482,7 @@
            проступают ленты. Толщина ленты — сколько дебютантов регион дал
            в этот вид спорта.</p>
         <div class="hint">прокрутите: связи →</div>
+        <div class="scene-stats" id="statsChord"></div>
       </div>
     </section>
   </aside>
@@ -640,6 +648,28 @@
 
   let lang = localStorage.getItem('olyLang') || 'ru';
   function tr(key){ return UI[lang][key]; }
+  const CITY_RU = {Athina:'Афины', Paris:'Париж', 'St. Louis':'Сент-Луис', London:'Лондон', Stockholm:'Стокгольм',
+    Antwerpen:'Антверпен', Amsterdam:'Амстердам', 'Los Angeles':'Лос-Анджелес', Berlin:'Берлин', Helsinki:'Хельсинки',
+    Melbourne:'Мельбурн', Roma:'Рим', Tokyo:'Токио', 'Mexico City':'Мехико', Munich:'Мюнхен', Montreal:'Монреаль',
+    Moskva:'Москва', Seoul:'Сеул', Barcelona:'Барселона', Atlanta:'Атланта', Sydney:'Сидней', 'Rio de Janeiro':'Рио-де-Жанейро',
+    Beijing:'Пекин'};
+  const TR = {'shch':'щ','yo':'ё','yu':'ю','ya':'я','ye':'е','zh':'ж','kh':'х','ts':'ц','ch':'ч','sh':'ш',
+    'a':'а','b':'б','c':'к','d':'д','e':'е','f':'ф','g':'г','h':'х','i':'и','j':'дж','k':'к','l':'л',
+    'm':'м','n':'н','o':'о','p':'п','q':'к','r':'р','s':'с','t':'т','u':'у','v':'в','w':'в','x':'кс',
+    'y':'и','z':'з'};
+  function translit(name){
+    let out = '';
+    const s = name.toLowerCase();
+    for (let i = 0; i < s.length; i++){
+      const two = s.slice(i, i + 2), three = s.slice(i, i + 3);
+      if (TR[three]){ out += TR[three]; i += 2; continue; }
+      if (TR[two]){ out += TR[two]; i += 1; continue; }
+      const c = s[i];
+      out += TR[c] || c;
+    }
+    return out.replace(/(^|\s|[-'])([а-яё])/g, (m, p, c) => p + c.toUpperCase());
+  }
+
   function nameFam(i){ return lang === 'en' ? UI.en.legend[i] : FAM[i].name; }
   function nameReg(i){ return lang === 'en' ? UI.en.regions[i] : REG[i].name; }
 
@@ -669,19 +699,25 @@
     document.querySelector('footer').textContent = u.footer;
     steps.forEach(sec => {
       const st = sec.dataset.state;
+      const ru = RU_TEXTS[st];
       const e = EN[st];
-      if (!e) return;
-      sec.querySelector('h2').textContent = e[0];
-      sec.querySelector('p').textContent = e[1];
+      if (!e || !ru) return;
+      sec.querySelector('h2').textContent = lang === 'en' ? e[0] : ru.t;
+      sec.querySelector('p').textContent = lang === 'en' ? e[1] : ru.p;
+      const labelsArr = lang === 'en' ? e[2] : ru.f;
       sec.querySelectorAll('.fig div').forEach((d, i) => {
-        if (!e[2][i]) return;
+        if (!labelsArr[i]) return;
         const b = d.querySelector('b');
         d.textContent = '';
         if (b){ d.appendChild(b); }
-        d.appendChild(document.createTextNode(e[2][i]));
+        d.appendChild(document.createTextNode(labelsArr[i]));
       });
       const hint = sec.querySelector('.hint');
-      if (hint && lang === 'en') hint.textContent = st === 'clouds' ? 'scroll: sport → regions →' : 'scroll: connections →';
+      if (hint){
+        hint.textContent = lang === 'en'
+          ? (st === 'clouds' ? 'scroll: sport → regions →' : 'scroll: connections →')
+          : ru.hint;
+      }
     });
     legend.querySelectorAll('button').forEach((b, i) => { if (UI[lang].legend[i]) b.lastChild.textContent = UI[lang].legend[i]; });
     const cur = steps.find(s => s.dataset.state === state);
@@ -694,6 +730,8 @@
   const M = PTS.length;
   const COUNTS = REG.map(() => FAM.map(() => 0));
   for (const pt of PTS){ if (COUNTS[pt[5]]) COUNTS[pt[5]][pt[2]]++; }
+  const FAM_TOT = FAM.map((_, f) => COUNTS.reduce((s, row) => s + row[f], 0));
+  const REG_TOT = COUNTS.map(row => row.reduce((a, b) => a + b, 0));
   let COUNTS_MAX = 1;
   for (const row of COUNTS) for (const v of row) COUNTS_MAX = Math.max(COUNTS_MAX, v);
 
@@ -708,6 +746,9 @@
   const pctx = prev.getContext('2d');
   let layer = 'all';
   let wS = 0, wR = 0, wM = 0, wC = 0, tS = 0, tR = 0, tM = 0, weighRaf = 0;
+  let chordT = 0, chordTimer = 0;
+  function startChordAnim(){ if (chordTimer) return; chordTimer = setInterval(() => { chordT += 0.012; render(); }, 40); }
+  function stopChordAnim(){ if (chordTimer){ clearInterval(chordTimer); chordTimer = 0; } }
   let camK = 1, camX = 0, camTK = 1, camTX = 0, camRaf = 0;
 
   let W = 0, H = 0, dpr = 1, layout = null;
@@ -769,7 +810,7 @@
     const mw = plotW / FAM.length, mh = plotH / REG.length;
     for (let r = 0; r < REG.length; r++){
       for (let f = 0; f < FAM.length; f++){
-        layout.matrix.push({ x: padL + (f + 0.5) * mw, y: padT + (r + 0.5) * mh, r: Math.min(mw, mh) * 0.30 });
+        layout.matrix.push({ x: padL + (f + 0.5) * mw, y: padT + (r + 0.5) * mh, r: Math.min(mw, mh) * 0.24 });
       }
     }
   }
@@ -788,7 +829,7 @@
     ctx.scale(camK, 1);
 
     // мягкое свечение под колонками (только в хронологии)
-    if (wS + wR < 0.5) for (let i = 0; i < YEARS.length; i++){
+    if (wS + wR < 0.25 && wM < 0.25 && wC < 0.2) for (let i = 0; i < YEARS.length; i++){
       const gx = xs[i], top = padT + plotH - colH[i];
       const g = ctx.createLinearGradient(0, padT + plotH, 0, top);
       g.addColorStop(0, 'rgba(140,199,227,.12)');
@@ -797,7 +838,8 @@
       ctx.fillRect(gx - colW * 0.55, top, colW * 1.1, colH[i]);
     }
 
-    // сетка годов
+    // сетка годов (только в хронологии)
+    if (wS + wR + wM + wC < 0.3){
     ctx.strokeStyle = 'rgba(255,255,255,.055)';
     ctx.lineWidth = 1;
     ctx.font = '10.5px "IBM Plex Mono", monospace';
@@ -808,6 +850,7 @@
         ctx.beginPath(); ctx.moveTo(xs[i], padT - 6); ctx.lineTo(xs[i], padT + plotH + 4); ctx.stroke();
         ctx.fillText(YEARS[i], xs[i], H - 8);
       }
+    }
     }
 
     // режим подсветки
@@ -843,13 +886,15 @@
         else alpha = Math.min(alpha, .05);
       }
       if (layer === 'medals'){ alpha = Math.max(alpha, 0.85); r = 1.6; }
-      if (wC > 0) alpha *= (1 - 0.93 * wC);
+      if (wC > 0) alpha *= (1 - 0.97 * wC);
       if (wR > 0.5) { col = REG[PTS[i][5]].color; }
       const jx = (hsh(i) - 0.5) * layout.colW * 0.92;
       const jy = (hsh(i + 7919) - 0.5) * 2.4;
       let px = pos[i*2] + jx, py = pos[i*2+1] + jy;
       if (wS > 0.001 || wR > 0.001 || wM > 0.001){
-        const sw = Math.max(0, Math.min(1, wS)), rw = Math.max(0, Math.min(1, wR));
+        const sw0 = Math.max(0, Math.min(1, wS)), rw0 = Math.max(0, Math.min(1, wR));
+        const sw = sw0 > 0 ? Math.max(0, Math.min(1, (sw0 - hsh(i * 17 + 3) * 0.35) / 0.65)) : 0;
+        const rw = rw0 > 0 ? Math.max(0, Math.min(1, (rw0 - hsh(i * 19 + 5) * 0.35) / 0.65)) : 0;
         let sx = px, sy = py, rx = px, ry = py;
         if (sw > 0){
           const cl = layout.sportClusters[fam];
@@ -919,6 +964,24 @@
           ctx.stroke();
         }
       }
+      // бегущие частицы по лентам
+      for (let r = 0; r < REG.length; r++){
+        for (let f = 0; f < FAM.length; f++){
+          const n = COUNTS[r][f];
+          if (!n) continue;
+          for (let k = 0; k < 2; k++){
+            const tpar = (chordT + hsh(r * 31 + f * 7 + k * 13) * 0.9 + k * 0.5) % 1;
+            const mt = 1 - tpar;
+            const x0 = ch.lx, y0 = ch.ysR[r], x1 = ch.lx + 220, y1 = ch.ysR[r];
+            const x2 = ch.rx - 220, y2 = ch.ysF[f], x3 = ch.rx, y3 = ch.ysF[f];
+            const px = mt*mt*mt*x0 + 3*mt*mt*tpar*x1 + 3*mt*tpar*tpar*x2 + tpar*tpar*tpar*x3;
+            const py = mt*mt*mt*y0 + 3*mt*mt*tpar*y1 + 3*mt*tpar*tpar*y2 + tpar*tpar*tpar*y3;
+            ctx.globalAlpha = 0.75 * wC;
+            ctx.fillStyle = FAM[f].color;
+            ctx.beginPath(); ctx.arc(px, py, 1.6 + Math.sqrt(n / COUNTS_MAX) * 1.4, 0, 6.283); ctx.fill();
+          }
+        }
+      }
       ctx.globalAlpha = wC;
       const narrow = W < 700;
       ctx.font = narrow ? '9px "IBM Plex Mono", monospace' : '11px "IBM Plex Mono", monospace';
@@ -960,6 +1023,9 @@
         const cl = layout.sportClusters[i];
         ctx.fillStyle = f.color;
         ctx.fillText(nameFam(i).toUpperCase(), cl.x, cl.y - cl.r - 10);
+        ctx.fillStyle = 'rgba(238,242,249,.75)';
+        ctx.fillText(FAM_TOT[i].toLocaleString('ru-RU'), cl.x, cl.y - cl.r + 4);
+        ctx.fillStyle = f.color;
       });
     }
     if (wR > 0.35){
@@ -968,6 +1034,9 @@
         const cl = layout.regionClusters[i];
         ctx.fillStyle = r.color;
         ctx.fillText(nameReg(i).toUpperCase(), cl.x, cl.y - cl.r - 10);
+        ctx.fillStyle = 'rgba(238,242,249,.75)';
+        ctx.fillText(REG_TOT[i].toLocaleString('ru-RU'), cl.x, cl.y - cl.r + 4);
+        ctx.fillStyle = r.color;
       });
     }
     ctx.globalAlpha = 1;
@@ -1040,13 +1109,13 @@
     if (i < 0){ tip.style.opacity = 0; return; }
     const y = YEARS[i], s = STATS[y];
     const pct = s.athletes ? Math.round(100 * s.women / s.athletes) : 0;
-    tip.innerHTML = `<div class="y">${y} · ${s.city}</div>
+    tip.innerHTML = `<div class="y">${y} · ${(lang === 'en' ? s.city : (CITY_RU[s.city] || s.city))}</div>
       <div class="city">${s.athletes.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU')} ${tr('tip')[0]}</div>
       <div class="row"><span>${tr('tip')[1]}</span><b>${s.women.toLocaleString('ru-RU')} · ${pct}%</b></div>
       <div class="row"><span>${tr('tip')[2]}</span><b>${s.nocs}</b></div>
       <div class="row"><span>${tr('tip')[3]}</span><b>${s.debut.toLocaleString('ru-RU')}</b></div>
       <div class="row"><span>${tr('tip')[4]}</span><b>${s.medals.toLocaleString('ru-RU')}</b></div>
-      ${(s.names && s.names.length) ? `<div class="names">${s.names.slice(0, 3).join(' · ')}</div>` : ''}`;
+      ${(s.names && s.names.length) ? `<div class="names">${(lang === 'en' ? s.names : s.names.map(translit)).slice(0, 3).join(' · ')}</div>` : ''}`;
     const r = box.getBoundingClientRect();
     tip.style.left = Math.min(Math.max(clientX - r.left, 90), W - 90) + 'px';
     tip.style.top = Math.max(clientY - r.top - 14, 80) + 'px';
@@ -1065,6 +1134,15 @@
 
   /* ---------- шаги ---------- */
   const steps = [...document.querySelectorAll('.step')];
+  const RU_TEXTS = {};
+  steps.forEach(sec => {
+    RU_TEXTS[sec.dataset.state] = {
+      t: sec.querySelector('h2').textContent,
+      p: sec.querySelector('p').textContent,
+      f: [...sec.querySelectorAll('.fig div')].map(d => (d.lastChild ? d.lastChild.textContent : '')),
+      hint: (sec.querySelector('.hint') || {}).textContent || ''
+    };
+  });
   const labels = {
     all: 'все · 1896—2016',
     '1896': '1896 · Афины · 176 спортсменов',
@@ -1106,6 +1184,30 @@
       camRaf = requestAnimationFrame(step);
     };
     camRaf = requestAnimationFrame(step);
+  }
+
+  function updateStats(stage){
+    const ru = lang !== 'en';
+    const fmt = (n) => n.toLocaleString(ru ? 'ru-RU' : 'en-US');
+    const elC = document.getElementById('statsClouds');
+    const elH = document.getElementById('statsChord');
+    if (elC && stage !== 'chord'){
+      const top = FAM_TOT.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+      const topR = REG_TOT.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+      elC.innerHTML = stage === 'спорт'
+        ? (ru ? 'По видам спорта: ' : 'By sport: ') + top.map(([v, i]) => `<b>${nameFam(i)}</b> ${fmt(v)}`).join(' · ')
+        : (ru ? 'По регионам: ' : 'By region: ') + topR.map(([v, i]) => `<b>${nameReg(i)}</b> ${fmt(v)}`).join(' · ');
+      elC.innerHTML += ru
+        ? '<br><span style="color:#93a3ba">«Другие» — теннис, гребля, вело, стрельба, тяжёлая атлетика и др.</span>'
+        : '<br><span style="color:#93a3ba">“Other” — tennis, rowing, cycling, shooting, weightlifting, etc.</span>';
+    }
+    if (elH){
+      const cells = [];
+      for (let r = 0; r < REG.length; r++) for (let f = 0; f < FAM.length; f++) cells.push([COUNTS[r][f], r, f]);
+      cells.sort((a, b) => b[0] - a[0]);
+      elH.innerHTML = (ru ? 'Сильнейшие связи: ' : 'Strongest links: ') +
+        cells.slice(0, 3).map(([v, r, f]) => `<b>${nameReg(r)} → ${nameFam(f)}</b> ${fmt(v)}`).join(' · ');
+    }
   }
 
   function animateWeights(ns, nr, nm){
@@ -1154,14 +1256,17 @@
   function updateChord(){
     if (!scene2) return;
     const vh = window.innerHeight;
-    const top = scene2.offsetTop;
+    const top = scene2.getBoundingClientRect().top + window.scrollY;
     const h = scene2.offsetHeight;
     if (window.scrollY + vh < top || window.scrollY > top + h) return;
     const p = Math.min(1, Math.max(0, (window.scrollY - top) / Math.max(1, h - vh)));
     if (Math.abs(p - chordProgress) > 0.003){
       chordProgress = p;
       wS = 0; wR = 0; wM = 0;
-      wC = p * p * (3 - 2 * p);
+      const x = Math.min(1, Math.max(0, (p - 0.15) / 0.7));
+      wC = x * x * (3 - 2 * x);
+      if (wC > 0.03) startChordAnim(); else stopChordAnim();
+      updateStats('chord');
       note.textContent = `связи · ${Math.round(p * 100)} %`;
       render();
     }
@@ -1170,18 +1275,22 @@
   function updateScene(){
     if (!scene) return;
     const vh = window.innerHeight;
-    const top = scene.offsetTop;
+    const top = scene.getBoundingClientRect().top + window.scrollY;
     const h = scene.offsetHeight;
     if (window.scrollY + vh < top || window.scrollY > top + h) return;
     const p = Math.min(1, Math.max(0, (window.scrollY - top) / Math.max(1, h - vh)));
     if (Math.abs(p - sceneProgress) > 0.003){
       sceneProgress = p;
-      const e = p * p * (3 - 2 * p);
+      const smooth = (x) => x * x * (3 - 2 * x);
       wM = 0;
-      if (e <= 0.5){ wS = e * 2; wR = 0; }
-      else { wS = 2 - e * 2; wR = e * 2 - 1; }
-      const stage = e < 0.5 ? 'спорт' : 'регионы';
-      note.textContent = `формация · ${Math.round(e * 100)} % · по ${stage === 'спорт' ? 'видам спорта' : 'регионам'}`;
+      if (p < 0.12){ wS = 0; wR = 0; }
+      else if (p < 0.45){ wS = smooth((p - 0.12) / 0.33); wR = 0; }
+      else if (p < 0.58){ wS = 1; wR = 0; }
+      else if (p < 0.90){ const x = smooth((p - 0.58) / 0.32); wS = 1 - x; wR = x; }
+      else { wS = 0; wR = 1; }
+      const stage = wS >= wR ? 'спорт' : 'регионы';
+      note.textContent = `формация · ${Math.round(p * 100)} % · по ${stage === 'спорт' ? 'видам спорта' : 'регионам'}`;
+      updateStats(stage);
       render();
     }
   }
@@ -1199,7 +1308,7 @@
         state = found;
         if (found !== 'clouds') sceneProgress = -1;
         if (found !== 'clouds' && (wS > 0 || wR > 0 || wM > 0)) animateWeights(0, 0, 0);
-        if (found !== 'chord' && wC > 0){ wC = 0; chordProgress = -1; }
+        if (found !== 'chord' && wC > 0){ wC = 0; chordProgress = -1; stopChordAnim(); }
         if (/^\d{4}$/.test(found) && layout){
           const i = YEARS.indexOf(Number(found));
           if (i >= 0){
@@ -1211,6 +1320,7 @@
           animateCam(1, 0);
         }
         snapshot(); fadePrev();
+        document.body.classList.toggle('in-scene', found === 'clouds' || found === 'chord');
         const stepEl = steps.find(s => s.dataset.state === found);
         steps.forEach(s => s.classList.toggle('active', s === stepEl));
         if (stepEl) animateCounters(stepEl);
@@ -1274,6 +1384,7 @@
     lang = b.dataset.l;
     localStorage.setItem('olyLang', lang);
     applyLang();
+  updateStats('спорт');
   });
 
   if (!REG.length){
@@ -1282,6 +1393,7 @@
   }
 
   applyLang();
+  updateStats('спорт');
   steps[0].classList.add('active');
   measure();
   render();
